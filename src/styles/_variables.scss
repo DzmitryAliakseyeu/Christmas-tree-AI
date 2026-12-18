@@ -8,6 +8,15 @@ $color-tree-trunk: #5c3a1e;
 $color-star-gold: #ffd54f;
 $color-snow: #ffffff;
 
+// Гирлянда: цвета лампочек по индексу (индекс = --color-N в шаблоне)
+$garland-colors: (
+  0: #ff5252,
+  1: #ffd54f,
+  2: #40c4ff,
+  3: #69f0ae,
+);
+$garland-twinkle-min-opacity: 0.35;
+
 // Типографика
 $font-family-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 $font-size-base: 16px;
