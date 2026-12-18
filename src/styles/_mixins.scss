@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+@mixin full-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin night-sky-gradient {
+  background: linear-gradient(180deg, $color-bg-night-top 0%, $color-bg-night-bottom 100%);
+}

@@ -17,13 +17,13 @@
 
 | Область            | Решение                                                                 |
 | ------------------ | ----------------------------------------------------------------------- |
-| Фреймворк          | Angular (актуальная LTS-версия), **standalone-компоненты**, без NgModule |
+| Фреймворк          | Angular 22, **standalone-компоненты**, без NgModule                     |
 | Язык               | TypeScript в режиме `strict`                                            |
-| Стили              | SCSS, переменные и миксины в `src/styles/`                              |
+| Стили              | SCSS, переменные и миксины в `src/styles/` (подключаются через `@use 'variables'`) |
 | Анимация           | CSS-анимации / `@angular/animations`; для сложных эффектов — Canvas/SVG |
 | Звук               | `HTMLAudioElement` или Web Audio API через отдельный сервис             |
 | Состояние          | Angular Signals (`signal`, `computed`, `effect`)                        |
-| Тесты              | Jasmine + Karma (или Jest, если настроен в репозитории) — unit-тесты    |
+| Тесты              | Vitest (встроенный builder `@angular/build:unit-test`) — unit-тесты     |
 | Линтинг/формат     | ESLint (`angular-eslint`) + Prettier                                    |
 | Пакетный менеджер  | npm                                                                     |
 
@@ -43,21 +43,24 @@ src/
     shared/             # переиспользуемые компоненты, пайпы, директивы
     app.component.ts
     app.config.ts
-    app.routes.ts
-  assets/
-    audio/              # музыкальные файлы (mp3/ogg)
-    images/
   styles/
     _variables.scss
     _mixins.scss
     styles.scss
+  index.html
+  main.ts
+public/                 # статические файлы, копируются в корень сборки как есть
+  audio/                # музыкальные файлы (mp3/ogg)
+  images/
 ```
 
 Правила размещения:
 
-- один компонент = одна папка (`*.component.ts|html|scss|spec.ts`);
+- один компонент = одна папка (`*.component.ts|html|scss|spec.ts`); `ng generate` уже настроен
+  на суффиксы `.component`/`.service` и `OnPush` (см. `schematics` в `angular.json`);
 - сервисы — `providedIn: 'root'`, кладутся в `core/services`;
-- модели, интерфейсы и абстрактные классы — в `core/models` или в `models/` внутри фичи.
+- модели, интерфейсы и абстрактные классы — в `core/models` или в `models/` внутри фичи;
+- статика (аудио, картинки) — в `public/`, в коде ссылаемся как `/audio/track.mp3`.
 
 ## 4. Архитектурные правила
 
@@ -125,10 +128,15 @@ export abstract class TreeBuildStep {
 npm install          # установка зависимостей
 npm start            # dev-сервер http://localhost:4200
 npm run build        # production-сборка в dist/
-npm test             # unit-тесты
+npm test             # unit-тесты (watch-режим)
+npm test -- --watch=false   # unit-тесты однократно (CI / перед PR)
 npm run lint         # ESLint
-npm run format       # Prettier
+npm run format       # Prettier — отформатировать src/
+npm run format:check # Prettier — только проверка
 ```
+
+> `angular-eslint` закреплён на `22.8.1-alpha.36` — стабильной версии для Angular 22 на момент
+> старта проекта нет. После релиза `angular-eslint@22` обновить до стабильной.
 
 ## 6. Git-процесс
 
