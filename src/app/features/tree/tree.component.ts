@@ -1,30 +1,23 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { TreeTimelineService } from '../../core/services/tree-timeline.service';
+import { BranchesPart } from './scene/parts/branches.part';
+import { GarlandPart } from './scene/parts/garland.part';
+import { TrunkPart } from './scene/parts/trunk.part';
+import { TreePart } from './scene/tree-part';
+import { TreeScene } from './scene/tree-scene';
+import { TreeSceneFactory } from './scene/tree-scene.factory';
 import { BranchesStep } from './steps/branches.step';
 import { GarlandStep } from './steps/garland.step';
 import { TrunkStep } from './steps/trunk.step';
-import {
-  BRANCH_TIER_POINTS,
-  GARLAND_BULB_POINTS,
-  GARLAND_BULB_RADIUS,
-  GarlandBulbPoint,
-  TREE_VIEW_BOX,
-  TRUNK_RECT,
-} from './tree-geometry';
-
-interface BranchTierView {
-  readonly points: string;
-  readonly delayMs: number;
-}
-
-interface GarlandBulbView extends GarlandBulbPoint {
-  readonly delayMs: number;
-  /** Индекс цвета лампочки; цвета чередуются по кругу в SCSS. */
-  readonly colorIndex: number;
-}
-
-/** Количество чередующихся цветов лампочек (см. `$garland-colors` в SCSS). */
-const GARLAND_COLOR_COUNT = 4;
 
 @Component({
   selector: 'app-tree',
@@ -35,30 +28,33 @@ const GARLAND_COLOR_COUNT = 4;
 })
 export class TreeComponent implements OnInit {
   protected readonly timeline = inject(TreeTimelineService);
-  protected readonly trunk = inject(TrunkStep);
-  protected readonly branches = inject(BranchesStep);
-  protected readonly garland = inject(GarlandStep);
 
-  protected readonly viewBox = TREE_VIEW_BOX;
-  protected readonly trunkRect = TRUNK_RECT;
-  protected readonly bulbRadius = GARLAND_BULB_RADIUS;
-  protected readonly tiers: readonly BranchTierView[] = BRANCH_TIER_POINTS.map((points, index) => ({
-    points,
-    delayMs: this.branches.tierDelayMs(index),
-  }));
-  protected readonly bulbs: readonly GarlandBulbView[] = GARLAND_BULB_POINTS.map(
-    (point, index, all) => ({
-      ...point,
-      delayMs: this.garland.bulbDelayMs(index, all.length),
-      colorIndex: index % GARLAND_COLOR_COUNT,
-    }),
-  );
+  private readonly sceneFactory = inject(TreeSceneFactory);
+  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+
+  /** Части ёлки в порядке, совпадающем с порядком этапов в `provideTreeBuildSteps()`. */
+  private readonly parts: readonly TreePart[] = [
+    new TrunkPart(inject(TrunkStep)),
+    new BranchesPart(inject(BranchesStep)),
+    new GarlandPart(inject(GarlandStep)),
+  ];
+
+  private scene: TreeScene | null = null;
+
+  constructor() {
+    afterNextRender(() => {
+      this.scene = this.sceneFactory.create(this.canvas().nativeElement, this.parts);
+      this.scene.start();
+    });
+    inject(DestroyRef).onDestroy(() => this.scene?.dispose());
+  }
 
   ngOnInit(): void {
     void this.timeline.play();
   }
 
   protected replay(): void {
+    this.scene?.resetProgress();
     void this.timeline.restart();
   }
 }

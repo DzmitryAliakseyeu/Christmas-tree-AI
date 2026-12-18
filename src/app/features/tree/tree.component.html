@@ -1,44 +1,5 @@
 <div class="tree">
-  <svg class="tree__canvas" [attr.viewBox]="viewBox" role="img" aria-label="Новогодняя ёлка">
-    <rect
-      class="tree__trunk"
-      [class]="'tree__trunk tree__trunk--' + trunk.state()"
-      [style.--step-duration.ms]="trunk.durationMs"
-      [attr.x]="trunkRect.x"
-      [attr.y]="trunkRect.y"
-      [attr.width]="trunkRect.width"
-      [attr.height]="trunkRect.height"
-      [attr.rx]="trunkRect.rx"
-    />
-
-    <g [class]="'tree__branches tree__branches--' + branches.state()">
-      @for (tier of tiers; track $index) {
-        <polygon
-          class="tree__tier"
-          [attr.points]="tier.points"
-          [style.--step-duration.ms]="branches.tierDurationMs"
-          [style.--step-delay.ms]="tier.delayMs"
-        />
-      }
-    </g>
-
-    <g
-      [class]="'tree__garland tree__garland--' + garland.state()"
-      [style.--twinkle-period.ms]="garland.twinklePeriodMs"
-    >
-      @for (bulb of bulbs; track $index) {
-        <circle
-          [class]="'tree__bulb tree__bulb--color-' + bulb.colorIndex"
-          [attr.cx]="bulb.cx"
-          [attr.cy]="bulb.cy"
-          [attr.r]="bulbRadius"
-          [style.--step-duration.ms]="garland.bulbDurationMs"
-          [style.--step-delay.ms]="bulb.delayMs"
-          [style.--twinkle-delay.ms]="bulb.delayMs"
-        />
-      }
-    </g>
-  </svg>
+  <canvas #canvas class="tree__canvas" role="img" aria-label="Новогодняя ёлка"></canvas>
 
   <div class="tree__controls">
     <span class="tree__status" aria-live="polite">

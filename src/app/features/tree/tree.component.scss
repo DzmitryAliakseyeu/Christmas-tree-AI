@@ -7,69 +7,13 @@
   flex-direction: column;
   gap: $spacing-md;
   z-index: $z-index-tree;
+  width: 100%;
 
   &__canvas {
-    width: min(70vw, 300px);
-    height: auto;
-    overflow: visible;
-  }
-
-  &__trunk {
-    fill: $color-tree-trunk;
-    transform: scaleY(0);
-    transform-box: fill-box;
-    transform-origin: bottom center;
-
-    &--playing {
-      animation: grow-up var(--step-duration) ease-out forwards;
-    }
-
-    &--done {
-      transform: scaleY(1);
-    }
-  }
-
-  &__tier {
-    fill: $color-tree-green;
-    stroke: $color-tree-green-dark;
-    stroke-width: 2;
-    stroke-linejoin: round;
-    transform: scale(0);
-    transform-box: fill-box;
-    transform-origin: bottom center;
-  }
-
-  &__branches {
-    &--playing .tree__tier {
-      animation: pop-up var(--step-duration) var(--step-delay) ease-out forwards;
-    }
-
-    &--done .tree__tier {
-      transform: scale(1);
-    }
-  }
-
-  &__bulb {
-    opacity: 0;
-    fill: var(--bulb-color);
-    filter: drop-shadow(0 0 4px var(--bulb-color));
-
-    @each $i, $color in $garland-colors {
-      &--color-#{$i} {
-        --bulb-color: #{$color};
-      }
-    }
-  }
-
-  &__garland {
-    &--playing .tree__bulb {
-      animation: light-up var(--step-duration) var(--step-delay) ease-out forwards;
-    }
-
-    &--done .tree__bulb {
-      opacity: 1;
-      animation: twinkle var(--twinkle-period) var(--twinkle-delay) ease-in-out infinite;
-    }
+    display: block;
+    width: min(90vw, $tree-canvas-max-width);
+    aspect-ratio: $tree-canvas-aspect-ratio;
+    touch-action: none;
   }
 
   &__controls {
@@ -104,46 +48,5 @@
       opacity: 0.5;
       cursor: default;
     }
-  }
-}
-
-@keyframes grow-up {
-  from {
-    transform: scaleY(0);
-  }
-
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes pop-up {
-  from {
-    transform: scale(0);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes light-up {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: $garland-twinkle-min-opacity;
   }
 }
