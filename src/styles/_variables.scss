@@ -1,21 +1,10 @@
-// Цвета
+@use 'sass:math';
+
+// Цвета страницы (цвета самой ёлки — в TS: features/tree/scene/tree-scene.config.ts)
 $color-bg-night-top: #0b1026;
 $color-bg-night-bottom: #1b2a4a;
 $color-text: #f5f7ff;
-$color-tree-green: #1e7b3a;
-$color-tree-green-dark: #145429;
-$color-tree-trunk: #5c3a1e;
-$color-star-gold: #ffd54f;
 $color-snow: #ffffff;
-
-// Гирлянда: цвета лампочек по индексу (индекс = --color-N в шаблоне)
-$garland-colors: (
-  0: #ff5252,
-  1: #ffd54f,
-  2: #40c4ff,
-  3: #69f0ae,
-);
-$garland-twinkle-min-opacity: 0.35;
 
 // Типографика
 $font-family-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -28,8 +17,11 @@ $spacing-md: 1rem;
 $spacing-lg: 2rem;
 $radius-pill: 999px;
 
-// Длительности UI-переходов (длительности этапов сборки задаются в TS
-// и передаются в CSS через переменную --step-duration)
+// 3D-канвас ёлки
+$tree-canvas-max-width: 520px;
+$tree-canvas-aspect-ratio: math.div(4, 5);
+
+// Длительности UI-переходов (длительности этапов сборки задаются в TS)
 $duration-ui: 200ms;
 
 // Слои
