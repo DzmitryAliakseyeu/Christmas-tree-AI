@@ -78,6 +78,7 @@ public/                 # статические файлы, копируютс�
  * наследует этот класс и реализует собственную анимацию.
  * Оркестратор (TreeTimelineService) вызывает этапы последовательно
  * и ожидает завершения `play()` перед запуском следующего.
+ * Компоненты читают `state`, чтобы навесить CSS-классы на анимируемые элементы.
  */
 export abstract class TreeBuildStep {
   /** Уникальный идентификатор этапа, используется для логирования и отладки. */
@@ -86,9 +87,13 @@ export abstract class TreeBuildStep {
   /** Длительность анимации этапа в миллисекундах. */
   abstract readonly durationMs: number;
 
+  /** Текущее состояние этапа ('idle' | 'playing' | 'done'). */
+  abstract readonly state: Signal<TreeBuildStepState>;
+
   /**
    * Запускает анимацию этапа.
-   * Промис должен разрешаться после полного завершения анимации.
+   * Промис должен разрешаться после полного завершения анимации
+   * либо немедленно, если этап был сброшен через `reset()`.
    */
   abstract play(): Promise<void>;
 
@@ -96,6 +101,11 @@ export abstract class TreeBuildStep {
   abstract reset(): void;
 }
 ```
+
+Этапы регистрируются в `features/tree/tree-build-steps.provider.ts` через токен `TREE_BUILD_STEPS`
+в порядке воспроизведения. Сама анимация — CSS `@keyframes` по классу состояния
+(`tree__trunk--playing`), длительность прокидывается из TS через CSS-переменную `--step-duration`,
+чтобы не дублировать числа в SCSS.
 
 ### 4.2. Аудио
 

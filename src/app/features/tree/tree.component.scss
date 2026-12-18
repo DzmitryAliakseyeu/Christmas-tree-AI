@@ -1,0 +1,75 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.tree {
+  @include flex-center;
+
+  flex-direction: column;
+  gap: $spacing-md;
+  z-index: $z-index-tree;
+
+  &__canvas {
+    width: min(70vw, 300px);
+    height: auto;
+    overflow: visible;
+  }
+
+  &__trunk {
+    fill: $color-tree-trunk;
+    transform: scaleY(0);
+    transform-box: fill-box;
+    transform-origin: bottom center;
+
+    &--playing {
+      animation: trunk-grow var(--step-duration) ease-out forwards;
+    }
+
+    &--done {
+      transform: scaleY(1);
+    }
+  }
+
+  &__controls {
+    @include flex-center;
+
+    gap: $spacing-md;
+    z-index: $z-index-controls;
+  }
+
+  &__status {
+    min-width: 10ch;
+    color: $color-text;
+  }
+
+  &__replay {
+    padding: $spacing-xs $spacing-md;
+    border: 1px solid $color-text;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $color-text;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color $duration-ui ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background-color: rgba($color-text, 0.12);
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+@keyframes trunk-grow {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
