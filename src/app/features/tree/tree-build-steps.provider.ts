@@ -1,5 +1,6 @@
 import { Provider } from '@angular/core';
 import { TREE_BUILD_STEPS } from '../../core/models/tree-build-steps.token';
+import { BranchesStep } from './steps/branches.step';
 import { TrunkStep } from './steps/trunk.step';
 
 /**
@@ -10,8 +11,8 @@ export function provideTreeBuildSteps(): Provider[] {
   return [
     {
       provide: TREE_BUILD_STEPS,
-      useFactory: (trunk: TrunkStep) => [trunk],
-      deps: [TrunkStep],
+      useFactory: (trunk: TrunkStep, branches: BranchesStep) => [trunk, branches],
+      deps: [TrunkStep, BranchesStep],
     },
   ];
 }

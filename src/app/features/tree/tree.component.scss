@@ -21,11 +21,31 @@
     transform-origin: bottom center;
 
     &--playing {
-      animation: trunk-grow var(--step-duration) ease-out forwards;
+      animation: grow-up var(--step-duration) ease-out forwards;
     }
 
     &--done {
       transform: scaleY(1);
+    }
+  }
+
+  &__tier {
+    fill: $color-tree-green;
+    stroke: $color-tree-green-dark;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+
+  &__branches {
+    &--playing .tree__tier {
+      animation: pop-up var(--step-duration) var(--step-delay) ease-out forwards;
+    }
+
+    &--done .tree__tier {
+      transform: scale(1);
     }
   }
 
@@ -64,12 +84,22 @@
   }
 }
 
-@keyframes trunk-grow {
+@keyframes grow-up {
   from {
     transform: scaleY(0);
   }
 
   to {
     transform: scaleY(1);
+  }
+}
+
+@keyframes pop-up {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
   }
 }

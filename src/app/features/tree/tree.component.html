@@ -1,20 +1,26 @@
 <div class="tree">
-  <svg
-    class="tree__canvas"
-    viewBox="0 0 300 400"
-    role="img"
-    aria-label="Новогодняя ёлка"
-    [style.--step-duration.ms]="trunk.durationMs"
-  >
+  <svg class="tree__canvas" [attr.viewBox]="viewBox" role="img" aria-label="Новогодняя ёлка">
     <rect
       class="tree__trunk"
       [class]="'tree__trunk tree__trunk--' + trunk.state()"
-      x="135"
-      y="300"
-      width="30"
-      height="80"
-      rx="4"
+      [style.--step-duration.ms]="trunk.durationMs"
+      [attr.x]="trunkRect.x"
+      [attr.y]="trunkRect.y"
+      [attr.width]="trunkRect.width"
+      [attr.height]="trunkRect.height"
+      [attr.rx]="trunkRect.rx"
     />
+
+    <g [class]="'tree__branches tree__branches--' + branches.state()">
+      @for (tier of tiers; track $index) {
+        <polygon
+          class="tree__tier"
+          [attr.points]="tier.points"
+          [style.--step-duration.ms]="branches.tierDurationMs"
+          [style.--step-delay.ms]="tier.delayMs"
+        />
+      }
+    </g>
   </svg>
 
   <div class="tree__controls">
