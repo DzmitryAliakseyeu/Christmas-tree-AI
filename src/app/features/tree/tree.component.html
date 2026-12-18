@@ -1,0 +1,43 @@
+<div class="tree">
+  <svg
+    class="tree__canvas"
+    viewBox="0 0 300 400"
+    role="img"
+    aria-label="Новогодняя ёлка"
+    [style.--step-duration.ms]="trunk.durationMs"
+  >
+    <rect
+      class="tree__trunk"
+      [class]="'tree__trunk tree__trunk--' + trunk.state()"
+      x="135"
+      y="300"
+      width="30"
+      height="80"
+      rx="4"
+    />
+  </svg>
+
+  <div class="tree__controls">
+    <span class="tree__status" aria-live="polite">
+      @switch (timeline.status()) {
+        @case ('running') {
+          Собираем ёлку…
+        }
+        @case ('completed') {
+          Готово!
+        }
+        @default {
+          Ожидание
+        }
+      }
+    </span>
+    <button
+      type="button"
+      class="tree__replay"
+      [disabled]="timeline.status() === 'running'"
+      (click)="replay()"
+    >
+      Повторить
+    </button>
+  </div>
+</div>

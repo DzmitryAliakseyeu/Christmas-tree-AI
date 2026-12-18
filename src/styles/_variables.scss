@@ -10,14 +10,17 @@ $color-snow: #ffffff;
 // Типографика
 $font-family-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 $font-size-base: 16px;
-$font-size-title: 2.5rem;
+$font-size-title: 2rem;
 
-// Длительности анимаций (мс)
-$duration-step-trunk: 800ms;
-$duration-step-branches: 1500ms;
-$duration-step-garland: 1200ms;
-$duration-step-ornaments: 1500ms;
-$duration-step-star: 600ms;
+// Отступы и формы
+$spacing-xs: 0.5rem;
+$spacing-md: 1rem;
+$spacing-lg: 2rem;
+$radius-pill: 999px;
+
+// Длительности UI-переходов (длительности этапов сборки задаются в TS
+// и передаются в CSS через переменную --step-duration)
+$duration-ui: 200ms;
 
 // Слои
 $z-index-background: 0;

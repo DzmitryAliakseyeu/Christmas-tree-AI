@@ -5,6 +5,10 @@
   @include full-viewport;
   @include flex-center;
 
+  flex-direction: column;
+  gap: $spacing-lg;
+  padding: $spacing-lg;
+
   &__title {
     margin: 0;
     color: $color-text;
