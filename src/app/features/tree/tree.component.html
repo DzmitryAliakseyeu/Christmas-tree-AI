@@ -21,6 +21,23 @@
         />
       }
     </g>
+
+    <g
+      [class]="'tree__garland tree__garland--' + garland.state()"
+      [style.--twinkle-period.ms]="garland.twinklePeriodMs"
+    >
+      @for (bulb of bulbs; track $index) {
+        <circle
+          [class]="'tree__bulb tree__bulb--color-' + bulb.colorIndex"
+          [attr.cx]="bulb.cx"
+          [attr.cy]="bulb.cy"
+          [attr.r]="bulbRadius"
+          [style.--step-duration.ms]="garland.bulbDurationMs"
+          [style.--step-delay.ms]="bulb.delayMs"
+          [style.--twinkle-delay.ms]="bulb.delayMs"
+        />
+      }
+    </g>
   </svg>
 
   <div class="tree__controls">

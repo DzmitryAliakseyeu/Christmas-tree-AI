@@ -49,6 +49,29 @@
     }
   }
 
+  &__bulb {
+    opacity: 0;
+    fill: var(--bulb-color);
+    filter: drop-shadow(0 0 4px var(--bulb-color));
+
+    @each $i, $color in $garland-colors {
+      &--color-#{$i} {
+        --bulb-color: #{$color};
+      }
+    }
+  }
+
+  &__garland {
+    &--playing .tree__bulb {
+      animation: light-up var(--step-duration) var(--step-delay) ease-out forwards;
+    }
+
+    &--done .tree__bulb {
+      opacity: 1;
+      animation: twinkle var(--twinkle-period) var(--twinkle-delay) ease-in-out infinite;
+    }
+  }
+
   &__controls {
     @include flex-center;
 
@@ -101,5 +124,26 @@
 
   to {
     transform: scale(1);
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: $garland-twinkle-min-opacity;
   }
 }
