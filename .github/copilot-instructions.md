@@ -169,14 +169,15 @@ git checkout -b feature/audio-service
 ### 6.2. Pull Request'ы
 
 - PR открывается **из `feature/*` в `develop`**. PR в `main` — только из `develop` при релизе.
+- **Заголовок и описание PR — строго на английском языке.**
 - Перед открытием PR: ветка обновлена от `develop` (rebase или merge), `npm run lint`,
   `npm test`, `npm run build` проходят без ошибок.
-- Описание PR: что сделано, зачем, как проверить; для визуальных изменений — скриншот/гифка.
+- Описание PR по шаблону `What / Why / How to verify`; для визуальных изменений — скриншот/гифка.
 - Слияние — после ревью, предпочтительно **squash merge**; ветка фичи после слияния удаляется.
 
 ### 6.3. Коммиты
 
-Формат Conventional Commits:
+Сообщения коммитов — на английском, формат Conventional Commits:
 
 ```
 feat(tree): add garland build step
