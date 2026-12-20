@@ -1,44 +1,76 @@
-/** Система координат SVG-сцены ёлки. */
-export const TREE_VIEW_BOX = '0 0 300 400';
+import { Vector3 } from 'three';
 
-/** Ствол: прямоугольник у основания сцены. */
-export const TRUNK_RECT = { x: 135, y: 300, width: 30, height: 80, rx: 4 } as const;
-
-/**
- * Ярусы ветвей снизу вверх: точки треугольников в координатах `TREE_VIEW_BOX`.
- * Каждый следующий ярус уже и выше предыдущего и перекрывает его основание.
- */
-export const BRANCH_TIER_POINTS: readonly string[] = [
-  '30,310 270,310 150,160',
-  '60,240 240,240 150,100',
-  '90,170 210,170 150,40',
-];
-
-/** Точка лампочки гирлянды в координатах `TREE_VIEW_BOX`. */
-export interface GarlandBulbPoint {
-  readonly cx: number;
-  readonly cy: number;
+/** Ярус ветвей: конус с основанием на высоте `baseY`. */
+export interface TierGeometry {
+  readonly radius: number;
+  readonly height: number;
+  readonly baseY: number;
 }
 
-/** Радиус лампочки гирлянды. */
-export const GARLAND_BULB_RADIUS = 6;
+/** Ствол: усечённый цилиндр с основанием в начале координат. */
+export const TRUNK_GEOMETRY = {
+  radiusTop: 0.16,
+  radiusBottom: 0.22,
+  height: 0.9,
+  radialSegments: 24,
+} as const;
+
+/** Ярусы снизу вверх; каждый следующий уже и перекрывает основание предыдущего. */
+export const BRANCH_TIERS: readonly TierGeometry[] = [
+  { radius: 1.6, height: 1.7, baseY: 0.7 },
+  { radius: 1.25, height: 1.5, baseY: 1.55 },
+  { radius: 0.9, height: 1.3, baseY: 2.4 },
+];
+
+export const TIER_RADIAL_SEGMENTS = 48;
+
+/** Высота верхушки ёлки. */
+export const TREE_TOP_Y =
+  BRANCH_TIERS[BRANCH_TIERS.length - 1].baseY + BRANCH_TIERS[BRANCH_TIERS.length - 1].height;
+
+/** Гирлянда: спираль лампочек вокруг ёлки. */
+export const GARLAND_GEOMETRY = {
+  bulbCount: 40,
+  turns: 4,
+  bulbRadius: 0.07,
+  /** Насколько лампочка выступает над поверхностью ветвей. */
+  surfaceOffset: 0.05,
+  /** Диапазон высот спирали — чуть выше основания нижнего яруса и чуть ниже верхушки. */
+  bottomY: 0.9,
+  topY: TREE_TOP_Y - 0.35,
+} as const;
 
 /**
- * Лампочки гирлянды в порядке зажигания: снизу вверх, по одной нитке на ярус,
- * с лёгким зигзагом, чтобы нитка выглядела провисающей.
+ * Радиус силуэта ёлки на высоте `y`: внешняя поверхность всех ярусов,
+ * содержащих эту высоту. Вне ярусов — 0.
  */
-export const GARLAND_BULB_POINTS: readonly GarlandBulbPoint[] = [
-  { cx: 70, cy: 282 },
-  { cx: 110, cy: 292 },
-  { cx: 150, cy: 284 },
-  { cx: 190, cy: 292 },
-  { cx: 230, cy: 282 },
-  { cx: 95, cy: 212 },
-  { cx: 125, cy: 222 },
-  { cx: 155, cy: 214 },
-  { cx: 185, cy: 222 },
-  { cx: 210, cy: 212 },
-  { cx: 120, cy: 148 },
-  { cx: 150, cy: 156 },
-  { cx: 180, cy: 148 },
-];
+export function treeRadiusAt(y: number): number {
+  let radius = 0;
+  for (const tier of BRANCH_TIERS) {
+    const top = tier.baseY + tier.height;
+    if (y >= tier.baseY && y <= top) {
+      radius = Math.max(radius, tier.radius * (1 - (y - tier.baseY) / tier.height));
+    }
+  }
+  return radius;
+}
+
+/**
+ * Позиции лампочек гирлянды в порядке зажигания (снизу вверх):
+ * равномерная спираль по поверхности ёлки с выносом на `surfaceOffset`.
+ */
+export function garlandBulbPositions(): Vector3[] {
+  const { bulbCount, turns, bottomY, topY, surfaceOffset } = GARLAND_GEOMETRY;
+  const positions: Vector3[] = [];
+  const lastIndex = Math.max(bulbCount - 1, 1);
+
+  for (let i = 0; i < bulbCount; i++) {
+    const t = i / lastIndex;
+    const y = bottomY + (topY - bottomY) * t;
+    const angle = t * turns * Math.PI * 2;
+    const radius = treeRadiusAt(y) + surfaceOffset;
+    positions.push(new Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+  }
+
+  return positions;
+}

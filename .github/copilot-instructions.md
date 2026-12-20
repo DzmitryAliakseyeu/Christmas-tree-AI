@@ -20,7 +20,7 @@
 | Фреймворк          | Angular 22, **standalone-компоненты**, без NgModule                     |
 | Язык               | TypeScript в режиме `strict`                                            |
 | Стили              | SCSS, переменные и миксины в `src/styles/` (подключаются через `@use 'variables'`) |
-| Анимация           | CSS-анимации / `@angular/animations`; для сложных эффектов — Canvas/SVG |
+| Анимация           | Ёлка — **Three.js (WebGL)**, 3D-сцена с автовращением; UI-эффекты — CSS |
 | Звук               | `HTMLAudioElement` или Web Audio API через отдельный сервис             |
 | Состояние          | Angular Signals (`signal`, `computed`, `effect`)                        |
 | Тесты              | Vitest (встроенный builder `@angular/build:unit-test`) — unit-тесты     |
@@ -36,8 +36,10 @@ src/
       services/
       models/           # интерфейсы, абстрактные классы, типы
     features/
-      tree/             # ёлка: компонент + шаги сборки
-        steps/          # реализации отдельных этапов (ствол, ветви, игрушки…)
+      tree/             # ёлка: компонент + шаги сборки + 3D-сцена
+        steps/          # этапы (ствол, ветви, гирлянда…) — только состояние и время
+        scene/          # Three.js: TreeScene, абстрактный TreePart, конфиг сцены
+          parts/        # 3D-визуал каждого этапа (TrunkPart, BranchesPart, …)
       player/           # управление музыкой (play/pause/volume)
       background/       # снег, фоновые эффекты
     shared/             # переиспользуемые компоненты, пайпы, директивы
@@ -103,9 +105,20 @@ export abstract class TreeBuildStep {
 ```
 
 Этапы регистрируются в `features/tree/tree-build-steps.provider.ts` через токен `TREE_BUILD_STEPS`
-в порядке воспроизведения. Сама анимация — CSS `@keyframes` по классу состояния
-(`tree__trunk--playing`), длительность прокидывается из TS через CSS-переменную `--step-duration`,
-чтобы не дублировать числа в SCSS.
+в порядке воспроизведения. Этапы с чисто визуальной анимацией наследуют `TimedTreeBuildStep`
+(переключает состояние и ждёт `durationMs`).
+
+**Этап ≠ визуал.** Этап знает только состояние и тайминги (`durationMs`, задержки элементов).
+Как он выглядит в 3D — отдельный класс `TreePart` (`features/tree/scene/tree-part.ts`):
+строит Three.js-объекты и в `update(elapsedMs, nowMs)` приводит их к нужному моменту времени.
+`TreeScene` на каждом кадре переводит состояние этапа в прошедшее время через
+`StepProgressTracker` и вызывает `update()` частей. Новый элемент ёлки = `*Step` + `*Part`
++ по одной строке в провайдере шагов и в списке частей `TreeComponent`.
+Все числа (размеры, цвета, камера, период вращения) — в `tree-geometry.ts` и
+`scene/tree-scene.config.ts`, не в коде частей.
+
+`TreeScene` создаётся через `TreeSceneFactory` — в unit-тестах (jsdom без WebGL) фабрику
+подменяют заглушкой.
 
 ### 4.2. Аудио
 

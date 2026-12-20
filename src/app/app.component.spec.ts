@@ -1,12 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { TreeSceneFactory } from './features/tree/scene/tree-scene.factory';
 import { provideTreeBuildSteps } from './features/tree/tree-build-steps.provider';
+
+/** В jsdom нет WebGL — подменяем создание сцены заглушкой. */
+const sceneFactoryStub = {
+  create: () => ({ start() {}, stop() {}, resetProgress() {}, dispose() {} }),
+};
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideTreeBuildSteps()],
+      providers: [
+        provideTreeBuildSteps(),
+        { provide: TreeSceneFactory, useValue: sceneFactoryStub },
+      ],
     }).compileComponents();
   });
 
