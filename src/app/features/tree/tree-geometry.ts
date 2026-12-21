@@ -1,4 +1,5 @@
 import { Vector2, Vector3 } from 'three';
+import { seededRandom } from '../../shared/seeded-random';
 
 /** Ярус ветвей: конус с основанием на высоте `baseY`. */
 export interface TierGeometry {
@@ -106,18 +107,6 @@ export function garlandBulbPositions(): Vector3[] {
   }
 
   return positions;
-}
-
-/** Детерминированный генератор псевдослучайных чисел в [0, 1) (mulberry32). */
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /**

@@ -1,0 +1,15 @@
+@if (active()) {
+  <div class="snow" aria-hidden="true">
+    @for (flake of flakes; track $index) {
+      <span
+        class="snow__flake"
+        [style.--snow-left.%]="flake.leftPercent"
+        [style.--snow-size.px]="flake.sizePx"
+        [style.--snow-duration.s]="flake.durationS"
+        [style.--snow-delay.s]="flake.delayS"
+        [style.--snow-drift.px]="flake.driftPx"
+        [style.--snow-opacity]="flake.opacity"
+      ></span>
+    }
+  </div>
+}
