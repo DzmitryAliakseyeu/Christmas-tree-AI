@@ -10,6 +10,10 @@ export const TREE_PALETTE = {
   ornamentCap: 0xe0b75a,
   /** Звезда на верхушке. */
   star: 0xffd166,
+  /** Обёртка подарков, чередуется по кругу. */
+  gifts: [0xc62828, 0x1565c0, 0x2e7d32, 0xf9a825, 0x6a1b9a, 0xef6c00],
+  /** Лента подарков. */
+  giftRibbon: 0xfff3c4,
 } as const;
 
 /** Параметры сцены: камера, свет, вращение. */
@@ -60,4 +64,10 @@ export const STAR_GLOW = {
   spinTurns: 1,
   metalness: 0.7,
   roughness: 0.25,
+} as const;
+
+/** Материал подарков: матовая бумага и атласная лента. */
+export const GIFT_MATERIAL = {
+  paper: { metalness: 0.05, roughness: 0.7 },
+  ribbon: { metalness: 0.3, roughness: 0.35 },
 } as const;
