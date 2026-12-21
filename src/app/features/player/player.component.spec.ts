@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AudioElementFactory } from '../../core/services/audio-element.factory';
 import { AudioService } from '../../core/services/audio.service';
 import {
@@ -26,55 +26,33 @@ describe('PlayerComponent', () => {
     service = TestBed.inject(AudioService);
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges();
   }
 
-  const toggleButton = (): HTMLButtonElement =>
-    fixture.nativeElement.querySelector('.player__toggle');
-  const hint = (): string =>
-    fixture.nativeElement.querySelector('.player__hint').textContent.trim();
-
-  describe('when autoplay is allowed', () => {
-    beforeEach(() => setup());
-
-    it('loads the track and starts playing automatically', () => {
-      expect(audio.src).toBe(PLAYER_TRACK_SRC);
-      expect(service.status()).toBe('playing');
-      expect(toggleButton().getAttribute('aria-pressed')).toBe('true');
-      expect(hint()).toBe('');
-    });
-
-    it('toggles playback from the button', async () => {
-      toggleButton().click();
-      await fixture.whenStable();
-      fixture.detectChanges();
-      expect(service.status()).toBe('paused');
-      expect(toggleButton().getAttribute('aria-pressed')).toBe('false');
-    });
-
-    it('forwards slider input to the service volume', () => {
-      const slider = fixture.nativeElement.querySelector('.player__slider') as HTMLInputElement;
-      slider.value = '0.25';
-      slider.dispatchEvent(new Event('input'));
-      expect(service.volume()).toBe(0.25);
-      expect(audio.volume).toBe(0.25);
-    });
+  it('renders nothing and starts the track automatically when autoplay is allowed', async () => {
+    await setup();
+    expect(fixture.nativeElement.children).toHaveLength(0);
+    expect(audio.src).toBe(PLAYER_TRACK_SRC);
+    expect(service.status()).toBe('playing');
   });
 
-  describe('when autoplay is blocked', () => {
-    beforeEach(() => setup(notAllowedError()));
+  it('starts on the first user gesture when autoplay is blocked, then stops listening', async () => {
+    await setup(notAllowedError());
+    expect(service.status()).toBe('blocked');
 
-    it('shows a hint and starts on the first user gesture', async () => {
-      expect(service.status()).toBe('blocked');
-      expect(hint()).toBe('Нажмите, чтобы включить музыку');
+    audio.playRejection = null;
+    document.dispatchEvent(new Event('pointerdown'));
+    await fixture.whenStable();
+    expect(service.status()).toBe('playing');
 
-      audio.playRejection = null;
-      document.dispatchEvent(new Event('pointerdown'));
-      await fixture.whenStable();
-      fixture.detectChanges();
+    document.dispatchEvent(new Event('keydown'));
+    await fixture.whenStable();
+    expect(audio.play).toHaveBeenCalledTimes(2);
+  });
 
-      expect(service.status()).toBe('playing');
-      expect(hint()).toBe('');
-    });
+  it('does not react to gestures when autoplay succeeded', async () => {
+    await setup();
+    document.dispatchEvent(new Event('pointerdown'));
+    await fixture.whenStable();
+    expect(audio.play).toHaveBeenCalledTimes(1);
   });
 });

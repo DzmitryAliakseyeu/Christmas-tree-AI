@@ -18,19 +18,6 @@
   background: linear-gradient(180deg, $color-bg-night-top 0%, $color-bg-night-bottom 100%);
 }
 
-/// Скрывает элемент визуально, оставляя его доступным для скринридеров.
-@mixin visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /// Кнопка-«пилюля» с контурной рамкой — общий стиль кнопок управления.
 @mixin pill-button {
   padding: $spacing-xs $spacing-md;

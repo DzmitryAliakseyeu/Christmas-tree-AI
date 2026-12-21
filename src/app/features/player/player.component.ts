@@ -1,27 +1,24 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { AudioService } from '../../core/services/audio.service';
-import { PLAYER_TRACK_SRC, PLAYER_VOLUME_STEP } from './player.config';
+import { PLAYER_TRACK_SRC } from './player.config';
 
-/** Жест пользователя, после которого браузер разрешает воспроизведение. */
-const USER_GESTURE_EVENT = 'pointerdown';
+/** Жесты пользователя, после которых браузер разрешает воспроизведение. */
+const USER_GESTURE_EVENTS = ['pointerdown', 'keydown'] as const;
 
 /**
- * Управление фоновой музыкой: play/pause и громкость.
+ * Фоновая музыка без видимых элементов управления.
  * При старте пробует автовоспроизведение; если браузер его заблокировал,
- * музыка включится по первому клику/тапу на странице или по кнопке.
+ * музыка включится по первому клику/тапу/нажатию клавиши на странице.
  */
 @Component({
   selector: 'app-player',
-  imports: [],
-  templateUrl: './player.component.html',
-  styleUrl: './player.component.scss',
+  template: '',
+  styles: ':host { display: none; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlayerComponent implements OnInit {
-  protected readonly audio = inject(AudioService);
-  protected readonly volumeStep = PLAYER_VOLUME_STEP;
-
+  private readonly audio = inject(AudioService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -34,21 +31,22 @@ export class PlayerComponent implements OnInit {
     });
   }
 
-  protected toggle(): void {
-    void this.audio.toggle();
-  }
-
-  protected onVolumeInput(event: Event): void {
-    this.audio.setVolume(Number((event.target as HTMLInputElement).value));
-  }
-
   private playOnFirstGesture(): void {
+    const unsubscribe = (): void => {
+      for (const event of USER_GESTURE_EVENTS) {
+        this.document.removeEventListener(event, resume);
+      }
+    };
     const resume = (): void => {
+      unsubscribe();
       if (this.audio.status() === 'blocked') {
         void this.audio.play();
       }
     };
-    this.document.addEventListener(USER_GESTURE_EVENT, resume, { once: true });
-    this.destroyRef.onDestroy(() => this.document.removeEventListener(USER_GESTURE_EVENT, resume));
+
+    for (const event of USER_GESTURE_EVENTS) {
+      this.document.addEventListener(event, resume);
+    }
+    this.destroyRef.onDestroy(unsubscribe);
   }
 }

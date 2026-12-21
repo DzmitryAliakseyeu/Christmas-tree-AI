@@ -15,14 +15,4 @@
     font-size: $font-size-title;
     text-align: center;
   }
-
-  &__player {
-    position: absolute;
-    top: $spacing-md;
-    right: $spacing-md;
-
-    @media (max-width: $breakpoint-compact) {
-      position: static;
-    }
-  }
 }
