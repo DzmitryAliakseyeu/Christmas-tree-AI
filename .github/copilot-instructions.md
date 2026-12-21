@@ -129,8 +129,8 @@ export abstract class TreeBuildStep {
 (статус `blocked`, снимается повторным `play()` после жеста пользователя).
 Элемент создаёт `AudioElementFactory` — в unit-тестах её подменяют `FakeAudioElement`
 из `core/services/fake-audio-element.spec-util.ts` (jsdom не воспроизводит медиа).
-Путь к треку — `PLAYER_TRACK_SRC` в `features/player/player.config.ts`; сами аудиофайлы
-в `public/audio/` **не коммитятся** (`.gitignore`) — лицензируются отдельно.
+Путь к треку — `PLAYER_TRACK_SRC` в `features/player/player.config.ts`; аудиофайлы лежат
+в `public/audio/` и коммитятся вместе с проектом.
 
 ### 4.3. Абстрактные классы и документация
 
