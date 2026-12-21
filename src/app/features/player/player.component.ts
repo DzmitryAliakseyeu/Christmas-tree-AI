@@ -1,5 +1,11 @@
-import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { AudioService } from '../../core/services/audio.service';
 import { PLAYER_TRACK_SRC } from './player.config';
 
