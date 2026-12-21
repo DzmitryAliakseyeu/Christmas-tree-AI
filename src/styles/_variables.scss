@@ -28,3 +28,6 @@ $duration-ui: 200ms;
 $z-index-background: 0;
 $z-index-tree: 10;
 $z-index-controls: 100;
+
+// Снег (параметры снежинок задаются в TS: features/background/snow.config.ts)
+$snow-fade-in-duration: 1500ms;
