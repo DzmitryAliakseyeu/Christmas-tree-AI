@@ -3,12 +3,15 @@ import {
   BRANCH_TIERS,
   GARLAND_GEOMETRY,
   garlandBulbPositions,
+  GIFTS,
+  giftPosition,
   ORNAMENT_GEOMETRY,
   ornamentHeightAtSurfaceShare,
   ornamentPositions,
   STAR_GEOMETRY,
   starOutlinePoints,
   treeRadiusAt,
+  TRUNK_GEOMETRY,
 } from './tree-geometry';
 
 describe('treeRadiusAt', () => {
@@ -113,5 +116,22 @@ describe('starOutlinePoints', () => {
     points.forEach((p, i) => {
       expect(p.length()).toBeCloseTo(i % 2 === 0 ? outerRadius : innerRadius);
     });
+  });
+});
+
+describe('GIFTS', () => {
+  /** Высота поверхности нижнего яруса над землёй на расстоянии `distance` от центра. */
+  function tierHeightAt(distance: number): number {
+    const [tier] = BRANCH_TIERS;
+    return tier.baseY + tier.height * (1 - distance / tier.radius);
+  }
+
+  it('places every gift outside the trunk and fully under the lowest tier', () => {
+    for (const gift of GIFTS) {
+      const halfDiagonal = Math.hypot(gift.width, gift.depth) / 2;
+      expect(gift.distance - halfDiagonal).toBeGreaterThan(TRUNK_GEOMETRY.radiusBottom);
+      expect(gift.height).toBeLessThan(tierHeightAt(gift.distance + halfDiagonal));
+      expect(giftPosition(gift).y).toBe(0);
+    }
   });
 });

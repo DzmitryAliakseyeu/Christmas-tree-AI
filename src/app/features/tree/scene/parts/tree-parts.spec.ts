@@ -1,14 +1,16 @@
-﻿import { ExtrudeGeometry, Mesh, MeshStandardMaterial, PointLight, SphereGeometry } from 'three';
+import { ExtrudeGeometry, Mesh, MeshStandardMaterial, PointLight, SphereGeometry } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BranchesStep } from '../../steps/branches.step';
 import { GarlandStep } from '../../steps/garland.step';
+import { GiftsStep } from '../../steps/gifts.step';
 import { OrnamentsStep } from '../../steps/ornaments.step';
 import { StarStep } from '../../steps/star.step';
 import { TrunkStep } from '../../steps/trunk.step';
-import { ORNAMENT_GEOMETRY, ornamentPositions } from '../../tree-geometry';
+import { GIFTS, giftPosition, ORNAMENT_GEOMETRY, ornamentPositions } from '../../tree-geometry';
 import { GARLAND_GLOW, STAR_GLOW } from '../tree-scene.config';
 import { BranchesPart } from './branches.part';
 import { GarlandPart } from './garland.part';
+import { GiftsPart } from './gifts.part';
 import { OrnamentsPart } from './ornaments.part';
 import { StarPart } from './star.part';
 import { TrunkPart } from './trunk.part';
@@ -147,6 +149,32 @@ describe('StarPart', () => {
     samples.forEach((v) => {
       expect(v).toBeGreaterThanOrEqual(min - 1e-9);
       expect(v).toBeLessThanOrEqual(STAR_GLOW.intensity + 1e-9);
+    });
+  });
+});
+
+describe('GiftsPart', () => {
+  it('pops gifts one by one around the trunk and settles them on their rotation', () => {
+    const step = new GiftsStep();
+    const part = new GiftsPart(step);
+    const boxes = part.object.children;
+    const total = boxes.length;
+
+    expect(total).toBe(GIFTS.length);
+    boxes.forEach((box) => expect(box.visible).toBe(false));
+
+    part.update(step.popDelayMs(1, total) - 1);
+    expect(boxes[0].visible).toBe(true);
+    expect(boxes[0].scale.x).toBeGreaterThan(0.5);
+    expect(boxes[0].rotation.y).not.toBeCloseTo(GIFTS[0].rotationY);
+    expect(boxes[1].visible).toBe(false);
+
+    part.update(step.durationMs);
+    boxes.forEach((box, i) => {
+      expect(box.scale.x).toBeCloseTo(1);
+      expect(box.rotation.y).toBeCloseTo(GIFTS[i].rotationY);
+      expect(box.position.y).toBe(0);
+      expect(box.position.distanceTo(giftPosition(GIFTS[i]))).toBeCloseTo(0);
     });
   });
 });

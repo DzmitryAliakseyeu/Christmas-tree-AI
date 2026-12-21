@@ -49,7 +49,7 @@ describe('TreeComponent', () => {
     vi.useRealTimers();
   });
 
-  it('creates the 3D scene on the canvas with one part per build step and starts it', () => {
+  it('creates the 3D scene on the canvas with the 3D parts in step order and starts it', () => {
     const canvas = fixture.nativeElement.querySelector('canvas.tree__canvas');
     expect(factory.canvas).toBe(canvas);
     expect(factory.parts.map((p) => p.step.id)).toEqual([
@@ -58,6 +58,7 @@ describe('TreeComponent', () => {
       'garland',
       'ornaments',
       'star',
+      'gifts',
     ]);
     expect(factory.scene.start).toHaveBeenCalledOnce();
   });

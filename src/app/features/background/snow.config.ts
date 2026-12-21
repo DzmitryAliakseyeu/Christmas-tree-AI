@@ -40,3 +40,12 @@ export function snowflakes(): Snowflake[] {
     opacity: randomBetween(random, opacity.min, opacity.max),
   }));
 }
+
+/**
+ * Через сколько миллисекунд после начала снегопада первая снежинка достигает
+ * нижней границы экрана: минимум по всем снежинкам из (задержка + время падения).
+ */
+export function snowGroundReachedMs(flakes: readonly Snowflake[] = snowflakes()): number {
+  const seconds = Math.min(...flakes.map((flake) => flake.delayS + flake.durationS));
+  return Math.ceil(seconds * 1000);
+}

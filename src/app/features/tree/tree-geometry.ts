@@ -175,3 +175,34 @@ export function starOutlinePoints(): Vector2[] {
     return new Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
   });
 }
+
+/** Коробка подарка: размеры, положение вокруг ствола и поворот. */
+export interface GiftGeometry {
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+  /** Азимут от центра ёлки в радианах. */
+  readonly angle: number;
+  /** Расстояние от центра ёлки до центра коробки. */
+  readonly distance: number;
+  /** Поворот коробки вокруг вертикальной оси в радианах. */
+  readonly rotationY: number;
+}
+
+/** Подарки под ёлкой в порядке появления; все помещаются под нижним ярусом. */
+export const GIFTS: readonly GiftGeometry[] = [
+  { width: 0.55, height: 0.42, depth: 0.5, angle: 0.3, distance: 0.95, rotationY: 0.4 },
+  { width: 0.4, height: 0.36, depth: 0.4, angle: 2.3, distance: 0.85, rotationY: -0.3 },
+  { width: 0.62, height: 0.3, depth: 0.42, angle: 4.1, distance: 1.0, rotationY: 0.9 },
+  { width: 0.35, height: 0.5, depth: 0.35, angle: 1.3, distance: 1.25, rotationY: 0.1 },
+  { width: 0.45, height: 0.28, depth: 0.6, angle: 5.3, distance: 1.2, rotationY: -0.7 },
+  { width: 0.3, height: 0.3, depth: 0.3, angle: 3.3, distance: 1.35, rotationY: 0.6 },
+];
+
+/** Лента на подарке: ширина полосы и насколько она выступает над гранями коробки. */
+export const GIFT_RIBBON = { width: 0.08, raise: 0.01 } as const;
+
+/** Положение центра основания подарка в плоскости XZ. */
+export function giftPosition(gift: GiftGeometry): Vector3 {
+  return new Vector3(Math.cos(gift.angle) * gift.distance, 0, Math.sin(gift.angle) * gift.distance);
+}

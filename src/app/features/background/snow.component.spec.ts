@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TreeTimelineService, TreeTimelineStatus } from '../../core/services/tree-timeline.service';
-import { SNOW_CONFIG, snowflakes } from './snow.config';
+import { TreeBuildStepState } from '../../core/models/tree-build-step';
+import { SNOW_CONFIG, snowflakes, snowGroundReachedMs } from './snow.config';
 import { SnowComponent } from './snow.component';
+import { SnowStep } from './snow.step';
 
 describe('snowflakes', () => {
   const flakes = snowflakes();
@@ -28,17 +29,24 @@ describe('snowflakes', () => {
       expect(f.opacity).toBeLessThanOrEqual(opacity.max);
     }
   });
+
+  it('reports the moment the first flake reaches the ground', () => {
+    expect(snowGroundReachedMs([{ ...flakes[0], delayS: 2, durationS: 9.5 }])).toBe(11500);
+    expect(snowGroundReachedMs()).toBe(
+      Math.ceil(Math.min(...flakes.map((f) => f.delayS + f.durationS)) * 1000),
+    );
+  });
 });
 
 describe('SnowComponent', () => {
   let fixture: ComponentFixture<SnowComponent>;
-  const status = signal<TreeTimelineStatus>('idle');
+  const state = signal<TreeBuildStepState>('idle');
 
   beforeEach(async () => {
-    status.set('idle');
+    state.set('idle');
     await TestBed.configureTestingModule({
       imports: [SnowComponent],
-      providers: [{ provide: TreeTimelineService, useValue: { status } }],
+      providers: [{ provide: SnowStep, useValue: { state } }],
     }).compileComponents();
     fixture = TestBed.createComponent(SnowComponent);
     fixture.detectChanges();
@@ -47,16 +55,12 @@ describe('SnowComponent', () => {
   const flakeElements = (): HTMLElement[] =>
     Array.from(fixture.nativeElement.querySelectorAll('.snow__flake'));
 
-  it('renders nothing until the tree is complete', () => {
-    expect(fixture.nativeElement.querySelector('.snow')).toBeNull();
-
-    status.set('running');
-    fixture.detectChanges();
+  it('renders nothing while the snow step is idle', () => {
     expect(fixture.nativeElement.querySelector('.snow')).toBeNull();
   });
 
-  it('shows the flakes with per-flake custom properties once the tree is complete', () => {
-    status.set('completed');
+  it('shows the flakes with per-flake custom properties once the step starts', () => {
+    state.set('playing');
     fixture.detectChanges();
 
     const flakes = flakeElements();
@@ -66,10 +70,11 @@ describe('SnowComponent', () => {
     expect(flakes[0].style.getPropertyValue('--snow-duration')).toBe(`${first.durationS}s`);
   });
 
-  it('hides the snow again when the timeline restarts', () => {
-    status.set('completed');
+  it('keeps snowing after the step is done and hides it when the step is reset', () => {
+    state.set('done');
     fixture.detectChanges();
-    status.set('running');
+    expect(fixture.nativeElement.querySelector('.snow')).not.toBeNull();
+    state.set('idle');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.snow')).toBeNull();
   });
