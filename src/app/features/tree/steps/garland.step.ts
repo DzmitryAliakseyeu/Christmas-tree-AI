@@ -12,7 +12,7 @@ export const GARLAND_TWINKLE_PERIOD_MS = 1600;
 
 /**
  * Этап «гирлянда»: лампочки зажигаются по очереди вдоль ярусов, снизу вверх.
- * После завершения этапа гирлянда продолжает мерцать (CSS по классу `--done`).
+ * После завершения этапа гирлянда продолжает мерцать (см. `GarlandPart`).
  */
 @Injectable({ providedIn: 'root' })
 export class GarlandStep extends TimedTreeBuildStep {
@@ -30,10 +30,6 @@ export class GarlandStep extends TimedTreeBuildStep {
    * Лампочки распределены равномерно так, чтобы последняя зажглась ровно к `durationMs`.
    */
   bulbDelayMs(index: number, total: number): number {
-    if (total <= 1) {
-      return 0;
-    }
-    const span = this.durationMs - this.bulbDurationMs;
-    return Math.round((span / (total - 1)) * index);
+    return this.staggerDelayMs(index, total, this.bulbDurationMs);
   }
 }

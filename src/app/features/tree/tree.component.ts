@@ -11,12 +11,14 @@ import {
 import { TreeTimelineService } from '../../core/services/tree-timeline.service';
 import { BranchesPart } from './scene/parts/branches.part';
 import { GarlandPart } from './scene/parts/garland.part';
+import { OrnamentsPart } from './scene/parts/ornaments.part';
 import { TrunkPart } from './scene/parts/trunk.part';
 import { TreePart } from './scene/tree-part';
 import { TreeScene } from './scene/tree-scene';
 import { TreeSceneFactory } from './scene/tree-scene.factory';
 import { BranchesStep } from './steps/branches.step';
 import { GarlandStep } from './steps/garland.step';
+import { OrnamentsStep } from './steps/ornaments.step';
 import { TrunkStep } from './steps/trunk.step';
 
 @Component({
@@ -37,6 +39,7 @@ export class TreeComponent implements OnInit {
     new TrunkPart(inject(TrunkStep)),
     new BranchesPart(inject(BranchesStep)),
     new GarlandPart(inject(GarlandStep)),
+    new OrnamentsPart(inject(OrnamentsStep)),
   ];
 
   private scene: TreeScene | null = null;

@@ -4,6 +4,10 @@ export const TREE_PALETTE = {
   needles: 0x1e7b3a,
   /** Цвета лампочек гирлянды, чередуются по кругу. */
   garland: [0xff5252, 0xffd54f, 0x40c4ff, 0x69f0ae],
+  /** Цвета шаров, чередуются по кругу. */
+  ornaments: [0xd62839, 0xf5c242, 0x2f6fd6, 0xc9c9d6, 0x8e44ad],
+  /** Колпачок-подвес шара. */
+  ornamentCap: 0xe0b75a,
 } as const;
 
 /** Параметры сцены: камера, свет, вращение. */
@@ -32,4 +36,12 @@ export const GARLAND_GLOW = {
   intensity: 2.5,
   /** Доля интенсивности в нижней точке мерцания. */
   twinkleMin: 0.35,
+} as const;
+
+/** Материал шаров: глянцевый металл, ловит блики от источников света. */
+export const ORNAMENT_MATERIAL = {
+  metalness: 0.65,
+  roughness: 0.2,
+  /** Лёгкая подсветка собственным цветом, чтобы шары читались и с теневой стороны. */
+  emissiveIntensity: 0.12,
 } as const;

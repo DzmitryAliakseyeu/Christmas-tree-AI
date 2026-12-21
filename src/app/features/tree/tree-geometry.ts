@@ -40,6 +40,27 @@ export const GARLAND_GEOMETRY = {
   topY: TREE_TOP_Y - 0.35,
 } as const;
 
+/** Игрушки: шары, рассыпанные по поверхности ёлки. */
+export const ORNAMENT_GEOMETRY = {
+  count: 28,
+  radius: 0.14,
+  /** Колпачок-подвес над шаром. */
+  cap: { radius: 0.035, height: 0.06 },
+  /** Насколько центр шара вынесен за поверхность ветвей. */
+  surfaceOffset: 0.08,
+  /** Высота, с которой шар падает на своё место. */
+  dropHeight: 0.8,
+  bottomY: 0.85,
+  topY: TREE_TOP_Y - 0.6,
+  /** Зерно генератора — раскладка одинакова при каждом запуске. */
+  seed: 2024,
+  /** Число отсчётов профиля силуэта при распределении шаров по площади поверхности. */
+  profileSamples: 64,
+} as const;
+
+/** Золотой угол в радианах — даёт равномерное азимутальное распределение без видимых спиралей. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
 /**
  * Радиус силуэта ёлки на высоте `y`: внешняя поверхность всех ярусов,
  * содержащих эту высоту. Вне ярусов — 0.
@@ -70,6 +91,70 @@ export function garlandBulbPositions(): Vector3[] {
     const angle = t * turns * Math.PI * 2;
     const radius = treeRadiusAt(y) + surfaceOffset;
     positions.push(new Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+  }
+
+  return positions;
+}
+
+/** Детерминированный генератор псевдослучайных чисел в [0, 1) (mulberry32). */
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Переводит долю `u ∈ [0, 1]` площади боковой поверхности ёлки (считая снизу)
+ * в высоту `y` на отрезке [bottomY, topY]. Площадь кольца пропорциональна радиусу
+ * силуэта, поэтому широкие нижние ярусы получают больше шаров, чем узкая верхушка.
+ */
+export function ornamentHeightAtSurfaceShare(u: number): number {
+  const { bottomY, topY, profileSamples } = ORNAMENT_GEOMETRY;
+  const dy = (topY - bottomY) / profileSamples;
+
+  const weights = Array.from({ length: profileSamples }, (_, i) =>
+    treeRadiusAt(bottomY + dy * (i + 0.5)),
+  );
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  const target = u * total;
+
+  let accumulated = 0;
+  for (let i = 0; i < profileSamples; i++) {
+    if (accumulated + weights[i] >= target) {
+      const within = weights[i] === 0 ? 0 : (target - accumulated) / weights[i];
+      return bottomY + dy * (i + within);
+    }
+    accumulated += weights[i];
+  }
+  return topY;
+}
+
+/**
+ * Позиции шаров в порядке появления: высоты распределены по равным долям площади
+ * поверхности (по одному шару на долю), чтобы шары не сбивались в кучу и нижний ярус
+ * был украшен не реже верхнего; азимут идёт по золотому углу, а порядок перемешан
+ * фиксированным зерном — раскладка выглядит случайной, но стабильна между запусками.
+ */
+export function ornamentPositions(): Vector3[] {
+  const { count, surfaceOffset, seed } = ORNAMENT_GEOMETRY;
+  const random = seededRandom(seed);
+  const share = 1 / count;
+
+  const positions = Array.from({ length: count }, (_, i) => {
+    const y = ornamentHeightAtSurfaceShare(share * (i + random()));
+    const angle = i * GOLDEN_ANGLE + random() * share;
+    const radius = treeRadiusAt(y) + surfaceOffset;
+    return new Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+  });
+
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [positions[i], positions[j]] = [positions[j], positions[i]];
   }
 
   return positions;

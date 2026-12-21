@@ -52,7 +52,12 @@ describe('TreeComponent', () => {
   it('creates the 3D scene on the canvas with one part per build step and starts it', () => {
     const canvas = fixture.nativeElement.querySelector('canvas.tree__canvas');
     expect(factory.canvas).toBe(canvas);
-    expect(factory.parts.map((p) => p.step.id)).toEqual(['trunk', 'branches', 'garland']);
+    expect(factory.parts.map((p) => p.step.id)).toEqual([
+      'trunk',
+      'branches',
+      'garland',
+      'ornaments',
+    ]);
     expect(factory.scene.start).toHaveBeenCalledOnce();
   });
 

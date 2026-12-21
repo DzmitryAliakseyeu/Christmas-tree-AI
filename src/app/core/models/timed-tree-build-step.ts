@@ -7,13 +7,13 @@ interface PendingPlayback {
 }
 
 /**
- * Этап, анимация которого целиком выполняется средствами CSS по классу состояния.
+ * Этап с чисто визуальной анимацией, которой управляет время, а не логика.
  *
  * Класс лишь переключает `state` (`idle → playing → done`) и выдерживает паузу
- * длиной `durationMs`; визуал задаётся в SCSS компонента по классам вида
- * `tree__<часть>--playing`. Наследуют конкретные этапы (ствол, ветви, …),
- * которым достаточно объявить `id` и `durationMs` и, при необходимости,
- * данные для шаблона. Вызывается `TreeTimelineService` через контракт `TreeBuildStep`.
+ * длиной `durationMs`; как этап выглядит — задаёт соответствующий `TreePart`,
+ * получающий прошедшее время от сцены. Наследуют конкретные этапы (ствол, ветви, …),
+ * которым достаточно объявить `id` и `durationMs` и, при необходимости, тайминги
+ * отдельных элементов. Вызывается `TreeTimelineService` через контракт `TreeBuildStep`.
  */
 export abstract class TimedTreeBuildStep extends TreeBuildStep {
   private readonly stateSignal = signal<TreeBuildStepState>('idle');
@@ -45,6 +45,19 @@ export abstract class TimedTreeBuildStep extends TreeBuildStep {
   reset(): void {
     this.cancelPending();
     this.stateSignal.set('idle');
+  }
+
+  /**
+   * Задержка старта элемента с индексом `index` из `total` в миллисекундах.
+   * Элементы распределены равномерно так, чтобы последний, длящийся `itemDurationMs`,
+   * закончился ровно к `durationMs`. Для одного элемента задержка равна 0.
+   */
+  protected staggerDelayMs(index: number, total: number, itemDurationMs: number): number {
+    if (total <= 1) {
+      return 0;
+    }
+    const span = this.durationMs - itemDurationMs;
+    return Math.round((span / (total - 1)) * index);
   }
 
   private cancelPending(): void {
