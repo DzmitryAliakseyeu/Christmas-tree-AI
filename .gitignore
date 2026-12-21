@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Audio tracks are licensed separately and are not committed; drop your file into public/audio/
+/public/audio/*
+!/public/audio/.gitkeep

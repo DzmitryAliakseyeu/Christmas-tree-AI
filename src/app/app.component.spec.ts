@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { AppComponent } from './app.component';
+import { AudioElementFactory } from './core/services/audio-element.factory';
+import { FakeAudioElement } from './core/services/fake-audio-element.spec-util';
 import { TreeSceneFactory } from './features/tree/scene/tree-scene.factory';
 import { provideTreeBuildSteps } from './features/tree/tree-build-steps.provider';
 
@@ -9,6 +11,9 @@ const sceneFactoryStub = {
   create: () => ({ start: vi.fn(), stop: vi.fn(), resetProgress: vi.fn(), dispose: vi.fn() }),
 };
 
+/** jsdom не воспроизводит медиа — подменяем аудиоэлемент заглушкой. */
+const audioFactoryStub = { create: () => new FakeAudioElement().asElement() };
+
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -16,6 +21,7 @@ describe('AppComponent', () => {
       providers: [
         provideTreeBuildSteps(),
         { provide: TreeSceneFactory, useValue: sceneFactoryStub },
+        { provide: AudioElementFactory, useValue: audioFactoryStub },
       ],
     }).compileComponents();
   });

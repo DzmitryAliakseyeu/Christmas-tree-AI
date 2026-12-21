@@ -21,3 +21,7 @@ body {
   font-size: $font-size-base;
   -webkit-font-smoothing: antialiased;
 }
+
+.visually-hidden {
+  @include visually-hidden;
+}

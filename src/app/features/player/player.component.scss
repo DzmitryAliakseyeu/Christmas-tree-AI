@@ -1,0 +1,45 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.player {
+  @include flex-center;
+
+  gap: $spacing-xs $spacing-md;
+  z-index: $z-index-controls;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  &__toggle {
+    @include pill-button;
+    @include flex-center;
+
+    gap: $spacing-xs;
+  }
+
+  &__icon {
+    display: inline-block;
+    min-width: 1.2em;
+    text-align: center;
+  }
+
+  &__volume {
+    @include flex-center;
+  }
+
+  &__slider {
+    width: $player-slider-width;
+    accent-color: $color-text;
+    cursor: pointer;
+  }
+
+  &__hint {
+    flex-basis: 100%;
+    color: rgba($color-text, 0.7);
+    font-size: $player-hint-font-size;
+    text-align: right;
+
+    &:empty {
+      display: none;
+    }
+  }
+}

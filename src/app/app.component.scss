@@ -1,4 +1,4 @@
-@use 'variables' as *;
+﻿@use 'variables' as *;
 @use 'mixins' as *;
 
 .scene {
@@ -14,5 +14,15 @@
     color: $color-text;
     font-size: $font-size-title;
     text-align: center;
+  }
+
+  &__player {
+    position: absolute;
+    top: $spacing-md;
+    right: $spacing-md;
+
+    @media (max-width: $breakpoint-compact) {
+      position: static;
+    }
   }
 }

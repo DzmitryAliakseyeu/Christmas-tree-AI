@@ -125,7 +125,12 @@ export abstract class TreeBuildStep {
 ### 4.2. Аудио
 
 Вся работа со звуком — через `AudioService`. Компоненты не обращаются к `HTMLAudioElement` напрямую.
-Сервис отвечает за: загрузку трека, play/pause, громкость, обработку запрета автовоспроизведения.
+Сервис отвечает за: загрузку трека, play/pause, громкость, обработку запрета автовоспроизведения
+(статус `blocked`, снимается повторным `play()` после жеста пользователя).
+Элемент создаёт `AudioElementFactory` — в unit-тестах её подменяют `FakeAudioElement`
+из `core/services/fake-audio-element.spec-util.ts` (jsdom не воспроизводит медиа).
+Путь к треку — `PLAYER_TRACK_SRC` в `features/player/player.config.ts`; сами аудиофайлы
+в `public/audio/` **не коммитятся** (`.gitignore`) — лицензируются отдельно.
 
 ### 4.3. Абстрактные классы и документация
 

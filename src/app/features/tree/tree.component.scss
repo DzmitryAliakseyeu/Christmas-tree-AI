@@ -29,24 +29,6 @@
   }
 
   &__replay {
-    padding: $spacing-xs $spacing-md;
-    border: 1px solid $color-text;
-    border-radius: $radius-pill;
-    background: transparent;
-    color: $color-text;
-    font: inherit;
-    cursor: pointer;
-    transition: background-color $duration-ui ease;
-
-    &:hover:not(:disabled),
-    &:focus-visible {
-      background-color: rgba($color-text, 0.12);
-      outline: none;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
+    @include pill-button;
   }
 }

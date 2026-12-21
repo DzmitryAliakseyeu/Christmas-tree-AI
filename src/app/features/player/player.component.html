@@ -1,0 +1,37 @@
+<div class="player" [class.player--playing]="audio.isPlaying()">
+  <button
+    type="button"
+    class="player__toggle"
+    [attr.aria-pressed]="audio.isPlaying()"
+    [attr.aria-label]="audio.isPlaying() ? 'Выключить музыку' : 'Включить музыку'"
+    [disabled]="audio.status() === 'error'"
+    (click)="toggle()"
+  >
+    <span class="player__icon" aria-hidden="true">{{ audio.isPlaying() ? '❚❚' : '♪' }}</span>
+    <span class="player__label">Музыка</span>
+  </button>
+
+  <label class="player__volume">
+    <span class="visually-hidden">Громкость</span>
+    <input
+      type="range"
+      class="player__slider"
+      min="0"
+      max="1"
+      [step]="volumeStep"
+      [value]="audio.volume()"
+      (input)="onVolumeInput($event)"
+    />
+  </label>
+
+  <span class="player__hint" aria-live="polite">
+    @switch (audio.status()) {
+      @case ('blocked') {
+        Нажмите, чтобы включить музыку
+      }
+      @case ('error') {
+        Не удалось загрузить трек
+      }
+    }
+  </span>
+</div>
