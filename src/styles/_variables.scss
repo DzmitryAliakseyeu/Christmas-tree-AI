@@ -20,6 +20,8 @@ $radius-pill: 999px;
 // 3D-канвас ёлки
 $tree-canvas-max-width: 520px;
 $tree-canvas-aspect-ratio: math.div(4, 5);
+// Доля высоты окна под канвас — чтобы заголовок, надпись и кнопки помещались без прокрутки
+$tree-canvas-max-height: 56vh;
 
 // Длительности UI-переходов (длительности этапов сборки задаются в TS)
 $duration-ui: 200ms;
@@ -31,3 +33,12 @@ $z-index-controls: 100;
 
 // Снег (параметры снежинок задаются в TS: features/background/snow.config.ts)
 $snow-fade-in-duration: 1500ms;
+
+// Поздравление под ёлкой
+$greeting-font-size: clamp(1.6rem, 5.5vw, 3rem);
+$greeting-letter-spacing: 0.08em;
+$greeting-gradient: (#ff5252, #ffd54f, #69f0ae, #40c4ff, #ff5252);
+$greeting-extrude-color: #7a1f1f;
+$greeting-extrude-depth: 8; // число слоёв по 1px
+$greeting-tilt: 16deg;
+$greeting-shimmer-duration: 6s;

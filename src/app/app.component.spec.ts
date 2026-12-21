@@ -37,4 +37,12 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Christmas Tree AI');
   });
+
+  it('projects the greeting into the tree between the canvas and the controls', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    await fixture.whenStable();
+    const tree = fixture.nativeElement.querySelector('app-tree .tree') as HTMLElement;
+    const order = Array.from(tree.children).map((el) => el.tagName.toLowerCase());
+    expect(order).toEqual(['canvas', 'app-greeting', 'div']);
+  });
 });
