@@ -1,4 +1,4 @@
-﻿@use 'variables' as *;
+@use 'variables' as *;
 @use 'mixins' as *;
 
 .scene {
@@ -14,5 +14,15 @@
     color: $color-text;
     font-size: $font-size-title;
     text-align: center;
+  }
+
+  &__start {
+    @include pill-button;
+
+    padding: $start-button-padding;
+    font-size: $start-button-font-size;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 }

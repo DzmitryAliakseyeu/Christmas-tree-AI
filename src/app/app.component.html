@@ -1,8 +1,14 @@
-<app-snow />
+@if (started()) {
+  <app-snow />
+}
 <main class="scene">
   <h1 class="scene__title">Christmas Tree AI</h1>
-  <app-player />
-  <app-tree>
-    <app-greeting />
-  </app-tree>
+  @if (started()) {
+    <app-player />
+    <app-tree>
+      <app-greeting />
+    </app-tree>
+  } @else {
+    <button type="button" class="scene__start" (click)="start()">Start</button>
+  }
 </main>
