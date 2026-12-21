@@ -27,10 +27,10 @@ export class BranchesPart extends TreePart {
       this.object.add(mesh);
       return mesh;
     });
-    this.update(0, 0);
+    this.update(0);
   }
 
-  update(elapsedMs: number, _nowMs: number): void {
+  update(elapsedMs: number): void {
     this.tiers.forEach((tier, index) => {
       const t = delayedProgress(elapsedMs, this.step.tierDelayMs(index), this.step.tierDurationMs);
       const scale = t === 0 ? 0 : easeOutBack(t);

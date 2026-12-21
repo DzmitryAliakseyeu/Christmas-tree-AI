@@ -3,6 +3,9 @@ import {
   BRANCH_TIERS,
   GARLAND_GEOMETRY,
   garlandBulbPositions,
+  ORNAMENT_GEOMETRY,
+  ornamentHeightAtSurfaceShare,
+  ornamentPositions,
   treeRadiusAt,
 } from './tree-geometry';
 
@@ -36,6 +39,63 @@ describe('garlandBulbPositions', () => {
     for (const p of positions) {
       const radial = Math.hypot(p.x, p.z);
       expect(radial).toBeCloseTo(treeRadiusAt(p.y) + GARLAND_GEOMETRY.surfaceOffset);
+    }
+  });
+});
+
+describe('ornamentHeightAtSurfaceShare', () => {
+  it('maps the full share range onto [bottomY, topY] monotonically', () => {
+    const { bottomY, topY } = ORNAMENT_GEOMETRY;
+    expect(ornamentHeightAtSurfaceShare(0)).toBeCloseTo(bottomY);
+    expect(ornamentHeightAtSurfaceShare(1)).toBeCloseTo(topY);
+
+    let previous: number = bottomY;
+    for (let u = 0.05; u < 1; u += 0.05) {
+      const y = ornamentHeightAtSurfaceShare(u);
+      expect(y).toBeGreaterThan(previous);
+      previous = y;
+    }
+  });
+
+  it('places the median below the geometric middle because the tree is wider at the bottom', () => {
+    const { bottomY, topY } = ORNAMENT_GEOMETRY;
+    expect(ornamentHeightAtSurfaceShare(0.5)).toBeLessThan((bottomY + topY) / 2);
+  });
+});
+
+describe('ornamentPositions', () => {
+  const positions = ornamentPositions();
+
+  it('is deterministic and produces the configured number of ornaments', () => {
+    expect(positions).toHaveLength(ORNAMENT_GEOMETRY.count);
+    expect(ornamentPositions()).toEqual(positions);
+  });
+
+  it('puts one ornament into each equal-area share, in shuffled order', () => {
+    const { count } = ORNAMENT_GEOMETRY;
+    const bounds = Array.from({ length: count + 1 }, (_, i) =>
+      ornamentHeightAtSurfaceShare(i / count),
+    );
+    const shares = positions.map((p) =>
+      bounds.findIndex((b, i) => p.y >= b && p.y < bounds[i + 1]),
+    );
+
+    expect(new Set(shares).size).toBe(count);
+    expect(shares).not.toEqual([...shares].sort((a, b) => a - b));
+  });
+
+  it('decorates the exposed part of the lowest tier at least as densely as the rest', () => {
+    const { bottomY, topY, count } = ORNAMENT_GEOMETRY;
+    const lowerTop = BRANCH_TIERS[1].baseY;
+    const onLowerTier = positions.filter((p) => p.y < lowerTop).length;
+    const heightShare = (lowerTop - bottomY) / (topY - bottomY);
+
+    expect(onLowerTier).toBeGreaterThan(count * heightShare);
+  });
+
+  it('keeps every ornament just outside the tree surface', () => {
+    for (const p of positions) {
+      expect(Math.hypot(p.x, p.z)).toBeCloseTo(treeRadiusAt(p.y) + ORNAMENT_GEOMETRY.surfaceOffset);
     }
   });
 });

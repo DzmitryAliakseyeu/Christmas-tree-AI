@@ -20,10 +20,10 @@ export class TrunkPart extends TreePart {
       geometry,
       new MeshStandardMaterial({ color: TREE_PALETTE.trunk, roughness: 0.9 }),
     );
-    this.update(0, 0);
+    this.update(0);
   }
 
-  update(elapsedMs: number, _nowMs: number): void {
+  update(elapsedMs: number): void {
     const progress = easeOutCubic(Math.min(elapsedMs / this.step.durationMs, 1));
     this.object.visible = progress > 0;
     this.object.scale.y = Math.max(progress, Number.EPSILON);

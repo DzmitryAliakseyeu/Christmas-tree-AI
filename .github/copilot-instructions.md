@@ -106,7 +106,9 @@ export abstract class TreeBuildStep {
 
 Этапы регистрируются в `features/tree/tree-build-steps.provider.ts` через токен `TREE_BUILD_STEPS`
 в порядке воспроизведения. Этапы с чисто визуальной анимацией наследуют `TimedTreeBuildStep`
-(переключает состояние и ждёт `durationMs`).
+(переключает состояние и ждёт `durationMs`). Для элементов, появляющихся по очереди
+(ярусы, лампочки, шары), задержки считаются через `staggerDelayMs(index, total, itemDurationMs)`
+базового класса — последний элемент всегда заканчивается ровно к `durationMs`.
 
 **Этап ≠ визуал.** Этап знает только состояние и тайминги (`durationMs`, задержки элементов).
 Как он выглядит в 3D — отдельный класс `TreePart` (`features/tree/scene/tree-part.ts`):

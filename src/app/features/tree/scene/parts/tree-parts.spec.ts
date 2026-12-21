@@ -2,10 +2,13 @@ import { Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BranchesStep } from '../../steps/branches.step';
 import { GarlandStep } from '../../steps/garland.step';
+import { OrnamentsStep } from '../../steps/ornaments.step';
 import { TrunkStep } from '../../steps/trunk.step';
+import { ORNAMENT_GEOMETRY, ornamentPositions } from '../../tree-geometry';
 import { GARLAND_GLOW } from '../tree-scene.config';
 import { BranchesPart } from './branches.part';
 import { GarlandPart } from './garland.part';
+import { OrnamentsPart } from './ornaments.part';
 import { TrunkPart } from './trunk.part';
 
 describe('TrunkPart', () => {
@@ -15,12 +18,12 @@ describe('TrunkPart', () => {
 
     expect(part.object.visible).toBe(false);
 
-    part.update(step.durationMs / 2, 0);
+    part.update(step.durationMs / 2);
     expect(part.object.visible).toBe(true);
     expect(part.object.scale.y).toBeGreaterThan(0);
     expect(part.object.scale.y).toBeLessThan(1);
 
-    part.update(step.durationMs, 0);
+    part.update(step.durationMs);
     expect(part.object.scale.y).toBeCloseTo(1);
   });
 });
@@ -31,13 +34,13 @@ describe('BranchesPart', () => {
     const part = new BranchesPart(step);
     const tiers = part.object.children;
 
-    part.update(step.tierDelayMs(1) - 1, 0);
+    part.update(step.tierDelayMs(1) - 1);
     expect(tiers[0].visible).toBe(true);
     expect(tiers[0].scale.x).toBeGreaterThan(0.5);
     expect(tiers[1].visible).toBe(false);
     expect(tiers[2].visible).toBe(false);
 
-    part.update(step.durationMs, 0);
+    part.update(step.durationMs);
     tiers.forEach((tier) => expect(tier.scale.x).toBeCloseTo(1));
   });
 });
@@ -69,6 +72,34 @@ describe('GarlandPart', () => {
     intensities.forEach((v) => {
       expect(v).toBeGreaterThanOrEqual(min - 1e-9);
       expect(v).toBeLessThanOrEqual(GARLAND_GLOW.intensity + 1e-9);
+    });
+  });
+});
+
+describe('OrnamentsPart', () => {
+  it('drops each ornament from above onto its rest position in staggered order', () => {
+    const step = new OrnamentsStep();
+    const part = new OrnamentsPart(step);
+    const ornaments = part.object.children;
+    const rest = ornamentPositions();
+    const total = ornaments.length;
+
+    expect(total).toBe(ORNAMENT_GEOMETRY.count);
+    ornaments.forEach((o) => expect(o.visible).toBe(false));
+
+    part.update(step.dropDelayMs(1, total) - 1);
+    expect(ornaments[0].visible).toBe(true);
+    expect(ornaments[0].position.y).toBeGreaterThan(rest[0].y);
+    expect(ornaments[0].position.y).toBeLessThanOrEqual(rest[0].y + ORNAMENT_GEOMETRY.dropHeight);
+    expect(ornaments[1].visible).toBe(false);
+
+    part.update(step.durationMs);
+    ornaments.forEach((o, i) => {
+      expect(o.visible).toBe(true);
+      expect(o.scale.x).toBeCloseTo(1);
+      expect(o.position.y).toBeCloseTo(rest[i].y);
+      expect(o.position.x).toBeCloseTo(rest[i].x);
+      expect(o.position.z).toBeCloseTo(rest[i].z);
     });
   });
 });

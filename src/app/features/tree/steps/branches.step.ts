@@ -28,7 +28,6 @@ export class BranchesStep extends TimedTreeBuildStep {
    * Ярусы распределены равномерно так, чтобы последний закончился ровно к `durationMs`.
    */
   tierDelayMs(index: number): number {
-    const span = this.durationMs - this.tierDurationMs;
-    return Math.round((span / (BRANCH_TIER_COUNT - 1)) * index);
+    return this.staggerDelayMs(index, BRANCH_TIER_COUNT, this.tierDurationMs);
   }
 }

@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { AppComponent } from './app.component';
 import { TreeSceneFactory } from './features/tree/scene/tree-scene.factory';
 import { provideTreeBuildSteps } from './features/tree/tree-build-steps.provider';
 
 /** В jsdom нет WebGL — подменяем создание сцены заглушкой. */
 const sceneFactoryStub = {
-  create: () => ({ start() {}, stop() {}, resetProgress() {}, dispose() {} }),
+  create: () => ({ start: vi.fn(), stop: vi.fn(), resetProgress: vi.fn(), dispose: vi.fn() }),
 };
 
 describe('AppComponent', () => {
