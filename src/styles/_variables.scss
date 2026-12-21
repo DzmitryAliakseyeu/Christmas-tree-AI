@@ -42,3 +42,7 @@ $greeting-extrude-color: #7a1f1f;
 $greeting-extrude-depth: 8; // число слоёв по 1px
 $greeting-tilt: 16deg;
 $greeting-shimmer-duration: 6s;
+
+// Кнопка Start на стартовом экране
+$start-button-font-size: 1.25rem;
+$start-button-padding: $spacing-md $spacing-lg;
