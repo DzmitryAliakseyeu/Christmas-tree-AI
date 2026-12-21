@@ -6,6 +6,8 @@ import {
   ORNAMENT_GEOMETRY,
   ornamentHeightAtSurfaceShare,
   ornamentPositions,
+  STAR_GEOMETRY,
+  starOutlinePoints,
   treeRadiusAt,
 } from './tree-geometry';
 
@@ -97,5 +99,19 @@ describe('ornamentPositions', () => {
     for (const p of positions) {
       expect(Math.hypot(p.x, p.z)).toBeCloseTo(treeRadiusAt(p.y) + ORNAMENT_GEOMETRY.surfaceOffset);
     }
+  });
+});
+
+describe('starOutlinePoints', () => {
+  const points = starOutlinePoints();
+
+  it('starts at the top ray and alternates outer and inner radii', () => {
+    const { points: rays, outerRadius, innerRadius } = STAR_GEOMETRY;
+    expect(points).toHaveLength(rays * 2);
+    expect(points[0].x).toBeCloseTo(0);
+    expect(points[0].y).toBeCloseTo(outerRadius);
+    points.forEach((p, i) => {
+      expect(p.length()).toBeCloseTo(i % 2 === 0 ? outerRadius : innerRadius);
+    });
   });
 });

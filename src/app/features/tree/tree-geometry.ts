@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 
 /** Ярус ветвей: конус с основанием на высоте `baseY`. */
 export interface TierGeometry {
@@ -56,6 +56,18 @@ export const ORNAMENT_GEOMETRY = {
   seed: 2024,
   /** Число отсчётов профиля силуэта при распределении шаров по площади поверхности. */
   profileSamples: 64,
+} as const;
+
+/** Звезда на верхушке: пятиконечный контур, выдавленный в объём. */
+export const STAR_GEOMETRY = {
+  points: 5,
+  outerRadius: 0.42,
+  innerRadius: 0.18,
+  depth: 0.1,
+  /** Скругление рёбер при выдавливании. */
+  bevel: 0.02,
+  /** Центр звезды: нижний луч слегка перекрывает верхушку ёлки. */
+  y: TREE_TOP_Y + 0.3,
 } as const;
 
 /** Золотой угол в радианах — даёт равномерное азимутальное распределение без видимых спиралей. */
@@ -158,4 +170,19 @@ export function ornamentPositions(): Vector3[] {
   }
 
   return positions;
+}
+
+/**
+ * Вершины контура звезды в плоскости XY, начиная с верхнего луча, по часовой стрелке:
+ * чередуются внешний и внутренний радиусы — `2 * points` точек.
+ */
+export function starOutlinePoints(): Vector2[] {
+  const { points, outerRadius, innerRadius } = STAR_GEOMETRY;
+  const step = Math.PI / points;
+
+  return Array.from({ length: points * 2 }, (_, i) => {
+    const angle = Math.PI / 2 - step * i;
+    const radius = i % 2 === 0 ? outerRadius : innerRadius;
+    return new Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
+  });
 }
