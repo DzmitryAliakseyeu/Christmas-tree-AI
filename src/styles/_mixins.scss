@@ -17,3 +17,26 @@
 @mixin night-sky-gradient {
   background: linear-gradient(180deg, $color-bg-night-top 0%, $color-bg-night-bottom 100%);
 }
+
+/// Кнопка-«пилюля» с контурной рамкой — общий стиль кнопок управления.
+@mixin pill-button {
+  padding: $spacing-xs $spacing-md;
+  border: 1px solid $color-text;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: $color-text;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color $duration-ui ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: rgba($color-text, 0.12);
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
