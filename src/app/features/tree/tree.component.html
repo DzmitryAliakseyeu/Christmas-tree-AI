@@ -1,17 +1,19 @@
 <div class="tree">
-  <canvas #canvas class="tree__canvas" role="img" aria-label="Новогодняя ёлка"></canvas>
+  <canvas #canvas class="tree__canvas" role="img" aria-label="Christmas tree"></canvas>
+
+  <ng-content />
 
   <div class="tree__controls">
     <span class="tree__status" aria-live="polite">
       @switch (timeline.status()) {
         @case ('running') {
-          Собираем ёлку…
+          Decorating the tree…
         }
         @case ('completed') {
-          Готово!
+          Done!
         }
         @default {
-          Ожидание
+          Waiting
         }
       }
     </span>
@@ -21,7 +23,7 @@
       [disabled]="timeline.status() === 'running'"
       (click)="replay()"
     >
-      Повторить
+      Replay
     </button>
   </div>
 </div>

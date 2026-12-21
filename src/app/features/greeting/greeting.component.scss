@@ -1,0 +1,68 @@
+@use 'sass:color';
+@use 'sass:list';
+@use 'variables' as *;
+
+/// Стопка теней со сдвигом по 1px — создаёт «боковую грань» объёмного текста.
+@function extrude($depth, $base-color) {
+  $shadows: ();
+
+  @for $i from 1 through $depth {
+    $shade: color.adjust($base-color, $lightness: -1% * $i);
+    $shadows: list.append($shadows, #{$i}px #{$i}px 0 $shade, comma);
+  }
+
+  @return list.append($shadows, #{$depth + 4}px #{$depth + 10}px 18px rgba(#000, 0.45), comma);
+}
+
+.greeting {
+  margin: 0;
+  perspective: 600px;
+  text-align: center;
+
+  &__text {
+    position: relative;
+    display: inline-block;
+    transform: rotateX($greeting-tilt);
+    transform-style: preserve-3d;
+    font-size: $greeting-font-size;
+    font-weight: 800;
+    letter-spacing: $greeting-letter-spacing;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  &__face {
+    position: relative;
+    background: linear-gradient(90deg, $greeting-gradient);
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: greeting-shimmer $greeting-shimmer-duration linear infinite;
+  }
+
+  // Слой-экструзия: тот же текст позади, сплошной цвет, объём — из стопки теней.
+  &__depth {
+    position: absolute;
+    inset: 0;
+    color: $greeting-extrude-color;
+    text-shadow: extrude($greeting-extrude-depth, $greeting-extrude-color);
+    transform: translateZ(-1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__face {
+      animation: none;
+    }
+  }
+}
+
+@keyframes greeting-shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 300% 50%;
+  }
+}

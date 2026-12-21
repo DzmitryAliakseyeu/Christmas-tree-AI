@@ -68,7 +68,7 @@ describe('TreeComponent', () => {
     await vi.runAllTimersAsync();
     fixture.detectChanges();
     expect(timeline.status()).toBe('completed');
-    expect(fixture.nativeElement.querySelector('.tree__status').textContent.trim()).toBe('Готово!');
+    expect(fixture.nativeElement.querySelector('.tree__status').textContent.trim()).toBe('Done!');
   });
 
   it('replay resets scene progress and restarts the timeline; disabled while running', async () => {

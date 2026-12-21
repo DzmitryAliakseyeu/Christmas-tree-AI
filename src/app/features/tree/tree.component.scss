@@ -11,7 +11,7 @@
 
   &__canvas {
     display: block;
-    width: min(90vw, $tree-canvas-max-width);
+    width: min(90vw, $tree-canvas-max-width, $tree-canvas-max-height * $tree-canvas-aspect-ratio);
     aspect-ratio: $tree-canvas-aspect-ratio;
     touch-action: none;
   }
