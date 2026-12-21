@@ -1,14 +1,16 @@
-import { Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
+﻿import { ExtrudeGeometry, Mesh, MeshStandardMaterial, PointLight, SphereGeometry } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BranchesStep } from '../../steps/branches.step';
 import { GarlandStep } from '../../steps/garland.step';
 import { OrnamentsStep } from '../../steps/ornaments.step';
+import { StarStep } from '../../steps/star.step';
 import { TrunkStep } from '../../steps/trunk.step';
 import { ORNAMENT_GEOMETRY, ornamentPositions } from '../../tree-geometry';
-import { GARLAND_GLOW } from '../tree-scene.config';
+import { GARLAND_GLOW, STAR_GLOW } from '../tree-scene.config';
 import { BranchesPart } from './branches.part';
 import { GarlandPart } from './garland.part';
 import { OrnamentsPart } from './ornaments.part';
+import { StarPart } from './star.part';
 import { TrunkPart } from './trunk.part';
 
 describe('TrunkPart', () => {
@@ -100,6 +102,51 @@ describe('OrnamentsPart', () => {
       expect(o.position.y).toBeCloseTo(rest[i].y);
       expect(o.position.x).toBeCloseTo(rest[i].x);
       expect(o.position.z).toBeCloseTo(rest[i].z);
+    });
+  });
+});
+
+describe('StarPart', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('spins into place while growing, then pulses its glow and light once done', async () => {
+    const step = new StarStep();
+    const part = new StarPart(step);
+    const star = part.object.children.find((c) => c instanceof Mesh) as Mesh<
+      ExtrudeGeometry,
+      MeshStandardMaterial
+    >;
+    const light = part.object.children.find((c) => c instanceof PointLight) as PointLight;
+
+    expect(part.object.visible).toBe(false);
+    expect(light.intensity).toBe(0);
+
+    part.update(step.durationMs / 2, 0);
+    expect(part.object.visible).toBe(true);
+    expect(star.rotation.y).toBeGreaterThan(0);
+    expect(star.material.emissiveIntensity).toBeGreaterThan(0);
+    expect(star.material.emissiveIntensity).toBeLessThan(STAR_GLOW.intensity);
+
+    part.update(step.durationMs, 0);
+    expect(part.object.scale.x).toBeCloseTo(1);
+    expect(star.rotation.y).toBeCloseTo(0);
+    expect(star.material.emissiveIntensity).toBeCloseTo(STAR_GLOW.intensity);
+    expect(light.intensity).toBeCloseTo(STAR_GLOW.light.intensity);
+
+    const played = step.play();
+    await vi.advanceTimersByTimeAsync(step.durationMs);
+    await played;
+
+    const samples = [0, 0.25, 0.5, 0.75].map((phase) => {
+      part.update(step.durationMs, phase * step.pulsePeriodMs);
+      return star.material.emissiveIntensity;
+    });
+    const min = STAR_GLOW.intensity * STAR_GLOW.pulseMin;
+    expect(new Set(samples.map((v) => v.toFixed(3))).size).toBeGreaterThan(1);
+    samples.forEach((v) => {
+      expect(v).toBeGreaterThanOrEqual(min - 1e-9);
+      expect(v).toBeLessThanOrEqual(STAR_GLOW.intensity + 1e-9);
     });
   });
 });

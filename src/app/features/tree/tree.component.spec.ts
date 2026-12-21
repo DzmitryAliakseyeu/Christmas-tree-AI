@@ -57,6 +57,7 @@ describe('TreeComponent', () => {
       'branches',
       'garland',
       'ornaments',
+      'star',
     ]);
     expect(factory.scene.start).toHaveBeenCalledOnce();
   });
